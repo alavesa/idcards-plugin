@@ -84,6 +84,7 @@ public final class PackService implements Listener {
     }
 
     public void stop() {
+        PackCombinerHook.unregister("IdCards");
         if (http != null) http.stop();
         http = null;
         if (samePort != null) samePort.uninstall();
@@ -114,6 +115,8 @@ public final class PackService implements Listener {
             built = PackBuilder.fromJar(pluginJar, Map.of());
             Files.createDirectories(dataFolder);
             Files.write(dataFolder.resolve(FILE), built.zip());
+            PackCombinerHook.register("IdCards", dataFolder.resolve(FILE), 340);
+            PackCombinerHook.updated("IdCards", true);
             log.info("Resource pack: " + built.files() + " files, " + built.zip().length / 1024 + " KB, sha1 " + built.sha1());
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not build the resource pack", e);
@@ -132,7 +135,9 @@ public final class PackService implements Listener {
             }
             effective = samePort != null ? "same-port" : "http";
         }
-        if (delivery().equals("http")) {
+        if (delivery().equals("http") && PackCombinerHook.present()) {
+            log.info("PackCombiner is installed: IdCards opens no pack port of its own (pack.http.port stays closed).");
+        } else if (delivery().equals("http")) {
             try {
                 http = new PackHttpServer(cfg.packHttpBind, cfg.packHttpPort);
                 http.serve(built.zip(), built.sha1());
@@ -189,6 +194,7 @@ public final class PackService implements Listener {
 
     public void send(Player p) {
         if (built == null || cfg().packDelivery.equals("none") || !p.isOnline()) return;
+        if (PackCombinerHook.handlingDelivery()) return;   // PackCombiner sends the one combined pack; checked at send time so a failed combiner falls back to this
         URI uri = uri(p);
         if (uri == null) return;
         ResourcePackRequest.Builder req = ResourcePackRequest.resourcePackRequest()

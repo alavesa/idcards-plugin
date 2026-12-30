@@ -89,6 +89,7 @@ public final class IdCardsPlugin extends JavaPlugin implements Listener {
 
         var pm = Bukkit.getPluginManager();
         for (Listener l : new Listener[]{this, profiles, new ItemGuard(this), blocks, links, computers, presenting, pack}) pm.registerEvents(l, this);
+        fi.alavesa.idcards.resourcepack.PackCombinerHook.bridgeStatus(this, fi.alavesa.idcards.resourcepack.PackService.PACK_ID);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(new IdCardCommand(this).build(), "IdCards: cards, scanners, computers"));
 

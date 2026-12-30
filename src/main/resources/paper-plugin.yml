@@ -9,6 +9,10 @@ authors: [Piia Alavesa]
 
 dependencies:
   server:
+    # optional: when installed, the combined pack replaces this plugin's own pack push and HTTP port
+    PackCombiner:
+      load: BEFORE
+      required: false
     # optional: without it, cards show luckperms.fallback-prefix from config.yml
     LuckPerms:
       load: BEFORE
